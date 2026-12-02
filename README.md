@@ -1,134 +1,142 @@
-# Porter Delivery Time Analysis (Excel Project)
+# Porter Delivery Time Analysis using Excel
 
-An Excel data analysis project on food delivery orders for **Porter**, done as part of the **Jobaaj Placement Assistance Program** (case study DACS09).
+## About the Project
 
-Customer satisfaction around delivery times was dropping in a few key markets. The goal was to find out what affects delivery time and where Porter can improve.
+This project was done as part of the Jobaaj Placement Assistance Program (case study DACS09). Porter is a food delivery company that has been growing fast, but customer satisfaction related to delivery time has started going down in some markets. In this project I worked as a data analyst to find out what affects delivery time and what Porter can do to improve it.
 
----
+I did the complete project in Microsoft Excel, starting from importing the raw data, cleaning it, answering the business questions and finally building a dashboard.
+
+## Problem Statement
+
+The main goal was to analyse the factors that affect delivery time and find areas where Porter can improve to keep customers happy. For this I had to look at:
+
+* How orders are spread across markets, hours and days
+* Which stores, categories and order protocols are slow
+* How the number of delivery partners affects delivery time
+* What drives the order value
+
+## Project Requirements
+
+The case study asked for the following:
+
+* Clean the data by handling missing values
+* Convert the date columns into proper date and time format
+* Simplify the store category column as it has too many values
+* Create new columns like delivery duration, hour of the day and day of the week
+* Answer 10 basic level and 10 medium level business questions
+* Share insights and recommendations for the stakeholders
 
 ## Dataset
 
-- **Source:** [Porter Delivery Time Estimation – Kaggle](https://www.kaggle.com/datasets/ranitsarkar01/porter-delivery-time-estimation)
-- **Size:** 197,421 orders (after removing 7 orders with no delivery time), 14 columns
-- **Period:** January – February 2015
-- **Main columns:** market_id, created_at, actual_delivery_time, store_id, store_primary_category, order_protocol, total_items, subtotal, num_distinct_items, min/max item price, total_onshift_partners, total_busy_partners, total_outstanding_orders
+* Source: Porter Delivery Time Estimation dataset on Kaggle (https://www.kaggle.com/datasets/ranitsarkar01/porter-delivery-time-estimation)
+* Time period: January to February 2015
+* Size: 197,421 orders and 14 columns
+* Main columns: market_id, created_at, actual_delivery_time, store_id, store_primary_category, order_protocol, total_items, subtotal, num_distinct_items, min_item_price, max_item_price, total_onshift_partners, total_busy_partners, total_outstanding_orders
 
----
+## Tools and Technologies Used
 
-## Tools Used
+* Microsoft Excel
+* Power Query for importing the CSV file
+* Excel Tables and structured references
+* Formulas like COUNTIFS, AVERAGEIFS, INDEX and MATCH, XLOOKUP, FILTER, MINIFS, MAXIFS, LARGE and SMALL
+* Statistical functions like CORREL, SLOPE, INTERCEPT, RSQ, STDEV, MEDIAN and QUARTILE
+* Pivot Tables
+* Excel Charts and a Dashboard
 
-- Microsoft Excel
-  - Power Query (data import)
-  - Excel Tables and structured references
-  - Formulas: COUNTIFS, AVERAGEIFS, INDEX/MATCH, XLOOKUP, FILTER, CORREL, SLOPE, RSQ, LARGE/SMALL, QUARTILE
-  - Pivot Tables and Charts
+## Process I Followed
 
----
+### 1. Importing the Data
+I loaded the CSV file using Power Query. While importing, I trimmed extra spaces, fixed the text in the category column and removed 7 orders which had no delivery time, because delivery duration cannot be calculated for them.
 
-## Data Cleaning
+### 2. Data Cleaning
+I tried to keep the cleaning light so that no real information is lost.
 
-I kept the cleaning light so that no real data was lost.
+* Duplicates: I checked the raw data and found no exact duplicate rows, so nothing was removed. I found 134 orders which were the same in everything except the partner columns. These are only 0.07% of the data, so I kept them.
+* Missing market_id (987 rows): filled with the most common market (mode).
+* Missing order_protocol (995 rows): filled with the mode.
+* Missing store category (4,760 rows): filled with "Unknown".
+* Missing partner columns (16,262 rows): filled with the rounded average and marked in a new column called partners_imputed, so these rows can be checked separately.
+* Negative values in partner counts and minimum price (around 100 rows): changed to 0 because counts and prices cannot be negative.
+* Minimum and maximum price swapped (800 rows): I used the absolute difference for price range so it is never negative.
+* Very long deliveries: 35 orders took more than 300 minutes, and one of them showed 98 days. These are clearly data errors, so I marked them in a column called extreme_delivery and did not use them in delivery time averages. I did not delete them.
+* Outliers: I used the IQR method and found 6,244 slow deliveries. I marked them but kept them, as they are real orders.
+* Store categories: there were 74 categories and many of them had very few orders, so categories with less than 200 orders were grouped as "OtherCategories" in a new column.
 
-| Issue | What I did |
-|---|---|
-| Missing actual_delivery_time (7 orders) | Removed during import (Power Query), as delivery duration can't be calculated without it |
-| Duplicate orders | Checked: no exact duplicates found. 134 near-duplicates (same order details, different partner counts, 0.07%) were kept |
-| Dates stored as text | created_at and actual_delivery_time converted to date-time |
-| Missing market_id (987) | Filled with the most common market (mode) |
-| Missing order_protocol (995) | Filled with the mode |
-| Missing store_primary_category (4,760) | Filled with "Unknown" |
-| Missing partner columns (16,262) | Filled with the rounded average and flagged in a `partners_imputed` column |
-| Negative values in partner counts and min price (~100 rows) | Set to 0 |
-| Min and max item price swapped (800 rows) | Price range calculated with ABS so it is never negative |
-| 35 deliveries over 300 minutes (up to 98 days) | Flagged as data errors in `extreme_delivery` and left out of delivery-time averages only |
-| 6,244 statistical outliers (IQR method) | Flagged in `delivery_outlier` but kept, as they are real slow deliveries |
-| 74 store categories, many very small | Categories with fewer than 200 orders grouped as "OtherCategories" in a new `category_group` column (original column kept) |
+### 3. New Columns Created
+Delivery duration in minutes, order hour, day of the week, price range, above average order flag, busy to on shift partner ratio, outstanding orders per partner, extreme delivery flag and category group.
 
-Apart from the 7 orders with no delivery time, **no rows were deleted**. All 197,421 orders are in the cleaned data.
+### 4. Analysis
+I answered 20 business questions in two sheets.
 
-New columns added: delivery duration (min), order hour, day of week, price range, above-average order flag, busy/on-shift ratio, outstanding orders per partner, extreme delivery flag, category group.
-
----
-
-## Analysis
-
-### Easy Questions
-1. Order volume by market
+Basic level questions:
+1. Order volume across markets
 2. Average delivery time by store category
 3. Peak hours for orders
 4. Busiest days of the week
-5. Correlation between number of items and order value
+5. Relation between number of items and order value
 6. Distribution of delivery times and outliers
-7. % of orders delivered within 30 minutes
-8. Order volume vs busy delivery partners
-9. Effect of day of week on delivery time
-10. Top 5 stores with the longest delivery times
+7. Percentage of orders delivered within 30 minutes
+8. Order volume compared with busy partners
+9. Effect of the day of the week on delivery time
+10. Top 5 stores with the longest delivery time
 
-### Medium Questions
-1. Delivery time by order protocol
+Medium level questions:
+1. Delivery time for each order protocol
 2. Average order value by market
-3. On-shift partners vs delivery time during peak hours
-4. Effect of total and distinct items on delivery time (regression)
-5. Delivery time trend across the week
-6. Item price range vs order value
-7. Store category vs chance of an above-average order
-8. Variance of delivery times by market and category
-9. Busy/on-shift partner ratio vs delivery time by market
-10. First-time vs repeat orders (dataset has no customer ID, so a store-level proxy was used)
+3. On shift partners and delivery time during peak hours
+4. Effect of total items and distinct items on delivery time using regression
+5. Delivery time trend through the week
+6. Item price range compared with order value
+7. Store category and the chance of an order being above average value
+8. Variation in delivery time within markets and categories
+9. Busy and on shift partner ratio compared with delivery time in each market
+10. First time and repeat orders (the dataset has no customer ID, so I used the first order of each store as a proxy and mentioned this limitation)
 
----
-
-## Key Findings
-
-- **Market 2 and Market 4** handle just over half of all orders.
-- Almost **half of all orders (47%)** come in during hours 1–3, which is likely the evening dinner rush.
-- Only **13% of orders** are delivered within 30 minutes. The median delivery time is about **44 minutes**.
-- **Monday and Saturday** are the slowest days for delivery, **Wednesday** is the fastest.
-- **Protocol 6** is the slowest order protocol (about 60 min). Protocol 5 is the fastest of the main ones.
-- **Caribbean and Brazilian** are the slowest categories to deliver (about 56 min), while **fast food** is the quickest (about 44 min).
-- At peak hours, the **number of orders per partner** affects delivery time much more than the number of partners on shift.
-- Orders with more **different dishes** take a little longer, but order size explains only about 2% of delivery time.
-- **Burmese, Italian and Steak** orders are most likely to be above the average order value. Convenience-store and fast food orders are the least likely.
-
----
-
-## Dashboard
-
-The workbook includes a dashboard with:
-- KPI cards: total orders, average and median delivery time, % delivered within 30 min, average order value, peak hour share
-- Charts: orders by market, delivery time by market, hourly orders, orders and delivery time by day, delivery time by protocol, slowest vs fastest categories
-- Table of the slowest stores and a short list of findings
+### 5. Dashboard
+Finally I made a dashboard with KPI cards, six charts, a table of the slowest stores and my key findings.
 
 ![Porter Dashboard](images/dashboard.png)
 
----
+## Key Insights
 
-## Workbook Structure
+* Total orders: 197,421. Average delivery time is 47.6 minutes and the median is 44.3 minutes.
+* Market 2 and Market 4 together get more than half of all the orders. Market 6 has the least orders.
+* Almost 47% of all orders come between hour 1 and hour 3. The time in the data is probably in UTC, so this looks like the dinner rush.
+* Only 13.2% of orders are delivered within 30 minutes. About half are delivered within 45 minutes and 80% within one hour.
+* Monday (51.4 min) is the slowest day and Wednesday (44.1 min) is the fastest. Weekends are about 2.5 minutes slower than weekdays.
+* Market 1 is the slowest market (51.3 min) and also the least consistent.
+* Protocol 6 is the slowest order protocol at around 60 minutes. Protocol 5 is the fastest among the main protocols.
+* Caribbean and Brazilian food take the longest to deliver (around 56 min), while fast food is the quickest (around 44 min).
+* During peak hours the number of partners on shift does not really change delivery time (correlation of about 0.06). What matters more is how many orders each partner has to handle (correlation of about 0.39).
+* Orders with more different dishes take slightly longer, but order size explains only about 2% of delivery time.
+* Each extra item adds around $3.80 to the order value. Burmese, Italian and Steak orders are most often above average value, while convenience store and fast food orders rarely are.
 
-| Sheet | Description |
-|---|---|
-| dataset | Raw data (unchanged) |
-| Imputation | Values used to fill missing data and lookup tables |
-| Clean | Cleaned data with new calculated columns |
-| Summary | Summary tables and pivot tables used by the answers |
-| Easy | Answers to the 10 easy questions |
-| Medium | Answers to the 10 medium questions |
-| Dashboard | Final dashboard |
+## Recommendations
 
----
+1. Add more delivery partners between hour 1 and hour 3, as almost half of the orders come in this time.
+2. Instead of only increasing the number of partners, balance the number of orders given to each partner, as workload per partner affects delivery time the most.
+3. Plan extra staff on Mondays and Saturdays, which are the slowest days.
+4. Look into Market 1 to understand why it is slower and less consistent than the other markets.
+5. Review Protocol 6 and see if those orders can be moved to faster protocols like Protocol 5.
+6. Talk with the slowest stores and slow categories like Caribbean and Brazilian about their preparation time.
+7. Avoid promising 30 minute delivery, as only 13% of orders meet it today. Showing a realistic estimate of around 45 minutes would set better customer expectations.
+8. Run offers on quieter days like Tuesday and Wednesday, and use combo offers in low value categories to increase the order size.
+9. Improve data collection by adding a customer ID, fixing wrong delivery time entries and recording partner details properly, especially in Market 6 where most partner data was missing.
 
-## How to Use
+## Files in this Repository
 
-1. Download the Excel file from this repository.
-2. Open it in Microsoft Excel (Microsoft 365 or Excel 2021 recommended, as some formulas use FILTER).
-3. Start with the **Dashboard** sheet for an overview, then check the **Easy** and **Medium** sheets for detailed answers.
+* Porter_Delivery_Analysis.xlsx: the complete Excel workbook with raw data, cleaned data, analysis sheets and dashboard
+* images/dashboard.png: screenshot of the dashboard
+* README.md: project explanation
 
----
+## What I Learned
+
+This project helped me practise the complete analysis process in Excel. I learned how to clean a large dataset without losing useful data, how to handle missing values and outliers in a sensible way, and how to use formulas like AVERAGEIFS and FILTER to answer business questions. I also learned that a few wrong values can change the results a lot, so checking the data carefully is very important before sharing any insight.
 
 ## Author
 
 **Manisha Mali**
 
-LinkedIn: [www.linkedin.com/in/manisha-mali-970b44129](https://www.linkedin.com/in/manisha-mali-970b44129)
+LinkedIn: https://www.linkedin.com/in/manisha-mali-970b44129/
 
-Feel free to connect with me on LinkedIn for any feedback or questions about this project.
+Thank you for reading. Feel free to connect with me on LinkedIn for any feedback or questions about this project.
